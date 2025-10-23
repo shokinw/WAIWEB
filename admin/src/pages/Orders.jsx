@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { backendUrl, currency } from '../config';
 import { toast } from 'react-toastify';
@@ -8,7 +8,7 @@ const Orders = ({ token }) => {
   const [orders, setOrders] = useState([]);
 
   // Fetch all orders
-  const fetchAllOrders = async () => {
+  const fetchAllOrders = useCallback(async () => {
     if (!token) return;
 
     try {
@@ -26,7 +26,7 @@ const Orders = ({ token }) => {
     } catch (error) {
       toast.error(error.message);
     }
-  };
+  }, [token]);
 
   // Update order status
   const statusHandler = async (event, orderId) => {
@@ -58,7 +58,7 @@ const Orders = ({ token }) => {
 
   useEffect(() => {
     fetchAllOrders();
-  }, [token]);
+  }, [fetchAllOrders]);
 
   return (
     <div>

@@ -1,5 +1,5 @@
 import React from 'react'
-import {Route, Routes} from 'react-router-dom' 
+import {Route, Routes, useLocation} from 'react-router-dom' 
 import WAI from './pages/WAI'
 import Collection from './pages/Collection'
 import Login from './pages/Login'
@@ -24,11 +24,14 @@ import Sale from './pages/Sale'
 import Search from './pages/Search'
 import { ToastContainer } from 'react-toastify'
 const App = () => {
+  const location = useLocation()
+  const isHomePage = location.pathname === '/'
+  
   return (
-    <div className='px-4 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]'>
+    <div className={isHomePage ? '' : 'px-4 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]'}>
       <Navbar/>
-      {/* Spacer to offset fixed navbar */}
-      <div className="h-20 sm:h-24 md:h-28"></div>
+      {/* Spacer to offset fixed navbar - only on non-home pages */}
+      {!isHomePage && <div className="h-20 sm:h-24 md:h-28"></div>}
       <ToastContainer/>
       <SearchBar/>
      <Routes>

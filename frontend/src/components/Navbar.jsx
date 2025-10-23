@@ -80,25 +80,26 @@ const Navbar = () => {
         </div>
 
         {/* RIGHT SECTION */}
-        <div className="flex items-center gap-6 ml-auto">
-          {/* Search */}
+        <div className="flex items-center gap-4 sm:gap-6 ml-auto">
+          {/* Search - Desktop */}
           <img
             src={search_icon}
             className="w-6 cursor-pointer hover:scale-110 transition-transform hidden sm:block"
             alt="Search"
             onClick={() => setShowSearch(true)}
           />
-          {/* Mobile cart shortcut (replaces search) */}
-          <Link to="/cart" className="relative sm:hidden">
+          
+          {/* Mobile Search Button */}
+          <button
+            onClick={() => setShowSearch(true)}
+            className="sm:hidden p-2 hover:bg-white/10 rounded-full transition-colors"
+          >
             <img
-              src={cart_icon}
-              className="w-6 cursor-pointer hover:scale-110 transition"
-              alt="Cart"
+              src={search_icon}
+              className="w-5 h-5"
+              alt="Search"
             />
-            <span className="absolute -right-2 -bottom-2 w-5 h-5 flex items-center justify-center bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full text-[10px] shadow-md">
-              {getCartCount()}
-            </span>
-          </Link>
+          </button>
 
           {/* Profile */}
           <div className="relative" ref={profileRef}>
@@ -155,15 +156,26 @@ const Navbar = () => {
           </div>
 
           {/* Cart */}
-          <Link to="/cart" className="relative hidden sm:block">
+          <Link to="/cart" className="relative group">
             <img
               src={cart_icon}
-              className="w-6 cursor-pointer hover:scale-110 transition"
+              className="w-6 cursor-pointer hover:scale-110 transition-all duration-300 group-hover:animate-bounce"
               alt="Cart"
             />
-            <span className="absolute -right-2 -bottom-2 w-5 h-5 flex items-center justify-center bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full text-[10px] shadow-md">
+            <span 
+              className={`absolute -right-2 -bottom-2 w-5 h-5 flex items-center justify-center bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full text-[10px] shadow-md transition-all duration-300 ${
+                getCartCount() > 0 ? 'cart-counter-bounce' : ''
+              }`}
+            >
               {getCartCount()}
             </span>
+            {/* Cloud-themed sparkle effect on hover */}
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span className="absolute top-0 left-0 text-[#933757] text-xs animate-sparkle">☁️</span>
+              <span className="absolute top-0 right-0 text-[#933757] text-xs animate-sparkle" style={{animationDelay: '0.5s'}}>✨</span>
+              <span className="absolute bottom-0 left-0 text-[#933757] text-xs animate-sparkle" style={{animationDelay: '1s'}}>💜</span>
+              <span className="absolute bottom-0 right-0 text-[#933757] text-xs animate-sparkle" style={{animationDelay: '1.5s'}}>☁️</span>
+            </div>
           </Link>
 
           {/* Mobile Menu */}

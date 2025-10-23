@@ -26,6 +26,7 @@ const ShopContextProvider = (props) => {
         }
 
         let cartData = structuredClone(cartItems);
+        let itemName = products.find(p => p._id === itemId)?.name || 'Item';
 
         if (cartData[itemId]) {
             if (cartData[itemId][size]) {
@@ -41,17 +42,36 @@ const ShopContextProvider = (props) => {
         }
         setCartItems(cartData);
 
+        // Enhanced success notification
+        toast.success(
+            <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                    <span className="text-green-600 text-lg">✓</span>
+                </div>
+                <div>
+                    <p className="font-semibold text-gray-800">Added to Cart!</p>
+                    <p className="text-sm text-gray-600">{itemName} (Size: {size})</p>
+                </div>
+            </div>,
+            {
+                position: "top-right",
+                autoClose: 3000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                className: "cart-toast"
+            }
+        );
+
         if (token) {
             try {
-
                 await axios.post(backendUrl + '/api/cart/add', { itemId, size }, { headers: { token } })
-
             } catch (error) {
                 console.log(error)
                 toast.error(error.message)
             }
         }
-
     }
 
     const getCartCount = () => {

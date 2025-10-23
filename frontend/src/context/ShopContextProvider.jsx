@@ -26,6 +26,8 @@ const ShopContextProvider = (props) => {
         }
 
         let cartData = structuredClone(cartItems);
+        let itemName = products.find(p => p._id === itemId)?.name || 'Item';
+        let itemPrice = products.find(p => p._id === itemId)?.price || 0;
 
         if (cartData[itemId]) {
             if (cartData[itemId][size]) {
@@ -41,11 +43,37 @@ const ShopContextProvider = (props) => {
         }
         setCartItems(cartData);
 
+        // Magical success notification with cloud theme and brand color
+        toast.success(
+            <div className="flex items-center gap-3 p-2 cart-slide-in">
+                <div className="w-12 h-12 bg-gradient-to-br from-[#933757]/20 to-[#7a2d47]/20 rounded-full flex items-center justify-center cart-success-heartbeat">
+                    <span className="text-[#933757] text-2xl">☁️</span>
+                </div>
+                <div>
+                    <p className="font-bold text-gray-800 text-lg">☁️ Added to Cart!</p>
+                    <p className="text-sm text-gray-600 font-medium">{itemName}</p>
+                    <p className="text-xs text-gray-500">Size: {size} • {currency}{itemPrice}</p>
+                    <div className="flex items-center gap-1 mt-1">
+                        <span className="text-xs text-[#933757]">✓</span>
+                        <span className="text-xs text-[#933757]">Ready to checkout!</span>
+                    </div>
+                </div>
+            </div>,
+            {
+                position: "top-right",
+                autoClose: 4000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                className: "cart-success-toast",
+                toastId: `cart-${itemId}-${size}` // Prevent duplicate toasts
+            }
+        );
+
         if (token) {
             try {
-
                 await axios.post(backendUrl + '/api/cart/add', { itemId, size }, { headers: { token } })
-
             } catch (error) {
                 console.log(error)
                 toast.error(error.message)

@@ -1,14 +1,14 @@
 import React from "react";
-import heroImage from "../assets/p20.jpg"; // make sure p9.jpg is in your assets folder
+import heroImage from "../assets/p20.jpg"; // replace with your image
 
 const Image = () => {
   return (
-    <section className="relative w-full h-[60vh] md:h-[60vh] lg:h-[800vh] overflow-hidden">
+    <section className="relative w-full overflow-hidden">
       {/* Background Image */}
       <img
         src={heroImage}
         alt="Hero"
-        className="w-full h-full object-cover brightness-90"
+        className="w-full h-auto object-cover brightness-90"
       />
 
       {/* Overlay Gradient */}
@@ -16,11 +16,9 @@ const Image = () => {
 
       {/* Text Content */}
       <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-4 md:px-8">
-        
-        <p className="mt-4 md:mt-6 text-lg md:text-2xl text-white/90">
+        <p className="mt-4 md:mt-6 text-lg md:text-2xl text-white/90 drop-shadow">
           Curated collections just for you — elevate your fashion game.
         </p>
-       
       </div>
     </section>
   );

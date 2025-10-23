@@ -1,92 +1,122 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { backendUrl, currency } from "../config";
-import { toast } from "react-toastify";
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import { backendUrl, currency } from '../config';
+import { toast } from 'react-toastify';
+import { assets } from '../assets/assets';
 
-const List = ({ token }) => {
-  const [products, setProducts] = useState([]);
+const Orders = ({ token }) => {
+  const [orders, setOrders] = useState([]);
 
-  const fetchProducts = async () => {
+  // Fetch all orders
+  const fetchAllOrders = async () => {
+    if (!token) return;
+
     try {
-      const res = await axios.get(`${backendUrl}/api/product/list`);
-      if (res.data.success) setProducts(res.data.products.reverse());
-      else toast.error(res.data.message);
-    } catch (err) {
-      toast.error(err.message);
+      const response = await axios.post(
+        `${backendUrl}/api/order/list`,
+        {},
+        { headers: { token } }
+      );
+
+      if (response.data.success) {
+        setOrders([...response.data.orders].reverse()); // avoid mutating array
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
     }
   };
 
-  const removeProduct = async (id) => {
+  // Update order status
+  const statusHandler = async (event, orderId) => {
+    const newStatus = event.target.value;
+
     try {
-      const res = await axios.post(
-        `${backendUrl}/api/product/remove`,
-        { id },
+      const response = await axios.post(
+        `${backendUrl}/api/order/status`,
+        { orderId, status: newStatus },
         { headers: { token } }
       );
-      if (res.data.success) {
-        toast.success(res.data.message);
-        fetchProducts();
-      } else toast.error(res.data.message);
-    } catch (err) {
-      toast.error(err.message);
+
+      if (response.data.success) {
+        // Optimistically update state
+        setOrders(prevOrders =>
+          prevOrders.map(order =>
+            order._id === orderId ? { ...order, status: newStatus } : order
+          )
+        );
+        toast.success('Order status updated!');
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(error.message);
     }
   };
-
-  const toggleLatest = async (id, latest) => {
-    try {
-      const res = await axios.post(
-        `${backendUrl}/api/product/update-latest`,
-        { id, latest: !latest },
-        { headers: { token } }
-      );
-      if (res.data.success) {
-        toast.success('Latest Collection updated');
-        fetchProducts();
-      } else toast.error(res.data.message);
-    } catch (err) {
-      toast.error(err.message);
-    }
-  }
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    fetchAllOrders();
+  }, [token]);
 
   return (
     <div>
-      <h3>Products</h3>
-      {products.length === 0 && <p>No products found</p>}
-      {products.map((p) => (
-        <div key={p._id} className="flex items-center gap-4 border p-2 my-2">
-          <img
-            src={p.images[0] || "https://via.placeholder.com/50"}
-            alt={p.name}
-            className="w-12 h-12 object-cover"
-          />
-          <p>{p.name}</p>
-          <p className="text-xs text-gray-500">
-            {(p.categories && p.categories.length ? p.categories.join(', ') : p.category) || '-'}
-          </p>
-          <p>
-            {currency}
-            {p.price}
-          </p>
-          <button
-            className={`ml-auto px-3 py-1 rounded text-xs ${p.latest ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}
-            onClick={() => toggleLatest(p._id, p.latest)}
+      <h3 className="text-lg font-bold mb-4">Order Page</h3>
+      <div>
+        {orders.map(order => (
+          <div
+            key={order._id}
+            className="grid grid-cols-1 sm:grid-cols-[0.5fr_2fr_1fr] lg:grid-cols-[0.5fr_2fr_1fr_1fr_1fr] gap-3 items-start border-2 border-gray-200 p-5 md:p-8 my-3 md:my-4 text-xs sm:text-sm text-gray-700"
           >
-            {p.latest ? 'In Latest' : 'Add to Latest'}
-          </button>
-          <button
-            className="text-red-500 font-bold"
-            onClick={() => removeProduct(p._id)}
-          >
-            X
-          </button>
-        </div>
-      ))}
+            <img className="w-12" src={assets.parcel_icon} alt="parcel" />
+
+            <div>
+              <div>
+                {order.items.map((item, idx) => (
+                  <p className="py-0.5" key={idx}>
+                    {item.name} x {item.quantity} {item.size && `(${item.size})`}
+                    {idx < order.items.length - 1 && ','}
+                  </p>
+                ))}
+              </div>
+              <p className="mt-3 mb-2 font-medium">
+                {order.address.firstName} {order.address.lastName}
+              </p>
+              <div>
+                <p>{order.address.street},</p>
+                <p>
+                  {order.address.city}, {order.address.state}, {order.address.country}, {order.address.zipcode}
+                </p>
+              </div>
+              <p>{order.address.phone}</p>
+            </div>
+
+            <div>
+              <p className="text-sm sm:text-[15px]">Items: {order.items.length}</p>
+              <p className="mt-3">Method: {order.paymentMethod}</p>
+              <p>Payment: {order.payment ? 'Done' : 'Pending'}</p>
+              <p>Date: {new Date(order.date).toLocaleDateString()}</p>
+            </div>
+
+            <p className="text-sm sm:text-[15px]">{currency}{order.amount}</p>
+
+            <select
+              onChange={event => statusHandler(event, order._id)}
+              value={order.status}
+              className="p-2 font-semibold border rounded"
+            >
+              <option value="Order Placed">Order Placed</option>
+              <option value="Packing">Packing</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Out for delivery">Out for delivery</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
 
-export default List;
+export default Orders;

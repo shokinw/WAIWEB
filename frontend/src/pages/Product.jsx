@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContextProvider";
 import { assets } from "../assets/assets";
 import RelatedProducts from "../components/RelatedProducts";
+import MagicAddToCart from "../components/MagicAddToCart";
 
 const Product = () => {
   const { productId } = useParams();
@@ -12,6 +13,8 @@ const Product = () => {
   const [productData, setProductData] = useState(null);
   const [image, setImage] = useState("");
   const [size, setSize] = useState("");
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [addToCartSuccess, setAddToCartSuccess] = useState(false);
 
   // Fetch single product safely
   useEffect(() => {
@@ -132,14 +135,28 @@ const Product = () => {
 
           {/* Add to Cart */}
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => addToCart(productData._id, size)}
-              className="px-8 py-3 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-pink-600 via-red-500 to-yellow-500 shadow-md hover:shadow-lg transition-transform hover:-translate-y-0.5"
+            <MagicAddToCart
+              onAddToCart={async () => {
+                if (!size) {
+                  throw new Error('Please select a size');
+                }
+                await addToCart(productData._id, size);
+              }}
+              disabled={!size}
+              productName={productData.name}
+              className="px-8 py-3 rounded-full text-sm font-semibold text-white shadow-md transition-all duration-300 bg-gradient-to-r from-pink-600 via-red-500 to-yellow-500 hover:shadow-lg hover:-translate-y-0.5"
             >
-              Add to Cart
-            </button>
-            <button className="px-6 py-3 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-50">
-              Save to Wishlist
+              <span className="flex items-center gap-2">
+                <span>☁️</span>
+                Add to Cart
+              </span>
+            </MagicAddToCart>
+            
+            <button className="px-6 py-3 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-50 transition-all duration-200 hover:scale-105">
+              <span className="flex items-center gap-2">
+                <span>💜</span>
+                Save to Wishlist
+              </span>
             </button>
           </div>
 

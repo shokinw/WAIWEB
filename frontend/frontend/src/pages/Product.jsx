@@ -130,16 +130,23 @@ const Product = () => {
             </div>
           </div>
 
-          {/* Add to Cart */}
-          <div className="flex items-center gap-3">
+          {/* Enhanced Add to Cart */}
+          <div className="flex items-center gap-4">
             <button
               onClick={() => addToCart(productData._id, size)}
-              className="px-8 py-3 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-pink-600 via-red-500 to-yellow-500 shadow-md hover:shadow-lg transition-transform hover:-translate-y-0.5"
+              className="px-8 py-4 rounded-full text-base font-bold text-white bg-[#933757] hover:bg-[#7a2d47] shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 relative overflow-hidden group"
             >
-              Add to Cart
+              <span className="relative z-10 flex items-center gap-2">
+                <span>🛒</span>
+                <span>Add to Cart</span>
+              </span>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#933757] to-[#7a2d47] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </button>
-            <button className="px-6 py-3 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-50">
-              Save to Wishlist
+            <button className="px-6 py-4 rounded-full text-base font-semibold border-2 border-[#933757] text-[#933757] hover:bg-[#933757] hover:text-white transition-all duration-300 transform hover:scale-105">
+              <span className="flex items-center gap-2">
+                <span>♡</span>
+                <span>Wishlist</span>
+              </span>
             </button>
           </div>
 
